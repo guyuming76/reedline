@@ -1106,9 +1106,18 @@ impl Reedline {
                 Ok(EventStatus::Inapplicable)
             }
             ReedlineEvent::Esc => {
+                // 检查是否有活动的菜单
+                let had_active_menu = self.menus.iter().any(|menu| menu.is_active());
+                let had_selection = self.editor.get_selection().is_some();
+                
                 self.deactivate_menus();
                 self.editor.clear_selection();
-                Ok(EventStatus::Handled)
+
+                if had_active_menu || had_selection {
+                    Ok(EventStatus::Handled)
+                } else {
+                    Ok(EventStatus::Inapplicable)
+                }
             }
             ReedlineEvent::CtrlD => {
                 if self.editor.is_empty() {
